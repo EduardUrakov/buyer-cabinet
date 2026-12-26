@@ -29,7 +29,7 @@
 | Бэкенд | **Express 5 + TypeScript (ESM)** | Каноничный Node-фреймворк, предсказуемость для ревью; сервер отдаёт и API, и статику SPA — один контейнер |
 | БД | **PostgreSQL 16** | Схема заявок/позиций/событий — реляционная по природе; целочисленные копейки |
 | PDF | **pdf-lib + fontkit** | Реальная генерация счёта на сервере, без headless-браузера |
-| Деплой | **Docker + GitHub Actions → GHCR → VPS + Traefik + Let's Encrypt** | Воспроизводимый пайплайн: CI (тесты+сборка), образ по SHA, health-гейт, автоматический откат |
+| Деплой | **Docker + GitHub Actions → VPS (сборка образа на сервере) + Traefik + Let's Encrypt** | Воспроизводимый пайплайн: CI (тесты+сборка), исходники по SSH, health-гейт, автоматический откат на предыдущий образ |
 
 ## Архитектура
 
@@ -99,7 +99,7 @@ cd client && npm run build          # → client/dist
 
 ## Публикация (воспроизводимые шаги)
 
-1. **CI/CD.** Push в `main` запускает `.github/workflows/deploy.yml`: сборка клиента → сборка образа `ghcr.io/eduarakov/buyer-cabinet:<sha>` (Dockerfile: `server/Dockerfile`) → push в GHCR → SSH на VPS → `docker compose pull && up -d` → health-гейт (`/api/health` внутри контейнера + внешний HTTPS) → при провале автоматический откат на предыдущий образ (переменная `APP_IMAGE` в `/opt/buyer-cabinet/.env`).
+1. **CI/CD.** Push в `main` запускает `.github/workflows/deploy.yml`: исходники пакуются в архив и передаются по SSH на VPS; скрипт `deploy/vps/deploy.sh` распаковывает их в `/opt/buyer-cabinet`, собирает образ на месте (`docker compose build`, multi-stage Dockerfile), поднимает стек, гоняет health-гейт (`/api/health` внутри контейнера + внешний HTTPS) и при провале автоматически откатывается на предыдущий образ (тег `buyer-cabinet-app:prev`).
 2. **VPS.** Ubuntu 24.04 + Docker; стек в `/opt/buyer-cabinet/docker-compose.yml` (app + PostgreSQL, внутренняя сеть). Публичный HTTPS-маршрут описывается файлом `deploy/vps/traefik-buyer-cabinet.yml`, который копируется в `/etc/dokploy/traefik/dynamic/` (Traefik file-provider, resolver `letsencrypt`) — контейнер приаттачен к сети `dokploy-network`.
 3. **Секреты** — только GitHub Environment `production` (SSH-ключ, пароль БД) и `.env` на сервере (`chmod 600`); в репозитории секретов нет.
 

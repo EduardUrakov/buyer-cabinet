@@ -1,10 +1,19 @@
-# Многостадийная сборка сервера «Кабинет покупателя».
-# Контекст сборки — КОРЕНЬ репозитория (buyer-cabinet/), т.е.:
-#   docker build -f server/Dockerfile -t buyer-cabinet .
-# Требование: ../client/dist уже собран (клиент собирается отдельно/ранее).
+# Многостадийная сборка «Кабинет покупателя».
+# Контекст сборки — КОРЕНЬ репозитория (buyer-cabinet/):
+#   docker build -f server/Dockerfile -t buyer-cabinet-app .
+# Стадия 1 собирает клиент (Vite), стадия 2 — сервер (tsc),
+# стадия 3 — рантайм (статику SPA отдаёт сам Express).
 
-# ---------- build ----------
-FROM node:22-alpine AS build
+# ---------- client build ----------
+FROM node:22-alpine AS client-build
+WORKDIR /app/client
+COPY client/package.json client/package-lock.json* ./
+RUN npm ci
+COPY client/ ./
+RUN npm run build
+
+# ---------- server build ----------
+FROM node:22-alpine AS server-build
 WORKDIR /app/server
 COPY server/package.json server/package-lock.json* ./
 RUN npm ci
@@ -17,11 +26,11 @@ FROM node:22-alpine AS runtime
 ENV NODE_ENV=production
 WORKDIR /app/server
 
-COPY --from=build /app/server/package.json ./
-COPY --from=build /app/server/node_modules ./node_modules
-COPY --from=build /app/server/dist ./dist
+COPY --from=server-build /app/server/package.json ./
+COPY --from=server-build /app/server/node_modules ./node_modules
+COPY --from=server-build /app/server/dist ./dist
 
-# Шрифты для PDF, миграции/seed для БД.
+# Шрифты для PDF, миграции/seed для БД, entrypoint.
 COPY server/assets ./assets
 COPY server/sql ./sql
 COPY server/scripts ./scripts
@@ -29,7 +38,7 @@ COPY server/docker-entrypoint.sh ./docker-entrypoint.sh
 
 # Учебные данные (demo-режим) и собранный клиент (SPA).
 COPY data /app/data
-COPY client/dist /app/client/dist
+COPY --from=client-build /app/client/dist /app/client/dist
 
 # Не-root пользователь (уже есть в node:*-alpine).
 USER node

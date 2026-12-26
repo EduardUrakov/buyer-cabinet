@@ -1,12 +1,15 @@
 # Продакшен-стек «Кабинет покупателя» (VPS 89.22.228.223, за Dokploy-Traefik).
+# Образ собирается НА СЕРВЕРЕ (CI/CD привозит исходники и запускает docker compose build) —
+# без внешнего registry: надёжно и не зависит от GHCR-квот.
 # HTTPS-маршрут задаётся файлом /etc/dokploy/traefik/dynamic/buyer-cabinet.yml
 # (file-provider, certResolver letsencrypt) — см. deploy/vps/traefik-buyer-cabinet.yml.
-# Использование: cp .env.example .env && docker compose up -d
-# APP_IMAGE перезаписывается CI/CD (тег по SHA для отката).
 
 services:
   app:
-    image: ${APP_IMAGE:-ghcr.io/eduarakov/buyer-cabinet:latest}
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    image: buyer-cabinet-app:latest
     container_name: buyer-cabinet-app
     restart: unless-stopped
     env_file: .env

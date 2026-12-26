@@ -1,0 +1,13 @@
+# Сборка образа на сервере: не тащим мусор в контекст
+node_modules
+**/node_modules
+**/dist
+.git
+.deploy
+backups
+*.log
+.env
+.env.*
+!.env.example
+docs
+_drafts
