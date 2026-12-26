@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import request from "supertest";
 import { buildApp } from "../src/app.js";
+import { applyItems } from "../src/domain.js";
+import type { OrderItem } from "../src/types.js";
 import type { Express } from "express";
 
 // Каждый тест получает свежий store (demo-режим, сценарий "matching").
@@ -99,6 +101,18 @@ describe("POST /api/orders/:number/demo", () => {
     expect(res.body.processingStatus).toBe("matching");
     expect(res.body.paymentStatus).toBe("unpaid");
     expect(res.body.totalKopecks).toBe(13178600);
+  });
+
+  it("applyItems: возврат к matching сбрасывает позицию №10 в pending (регрессия PgStore)", () => {
+    const quoted: OrderItem[] = [
+      { id: 1, positionNo: 1, clientName: "a", supplierName: "b", supplierSku: "S1", quantity: 1, unit: "шт.", unitPriceKopecks: 100, lineTotalKopecks: 100, shippingEta: "x", status: "matched" },
+      { id: 10, positionNo: 10, clientName: "Тройник DN160/110 45°", supplierName: "Тройник редукционный ПВХ DN160/110, 45°", supplierSku: "DEMO-010", quantity: 4, unit: "шт.", unitPriceKopecks: 128500, lineTotalKopecks: 514000, shippingEta: "5-7 дней", status: "matched" },
+    ];
+    const back = applyItems(quoted, "matching");
+    expect(back[1].status).toBe("pending");
+    expect(back[1].supplierName).toBeNull();
+    expect(back[1].unitPriceKopecks).toBeNull();
+    expect(back[1].lineTotalKopecks).toBeNull();
   });
 });
 

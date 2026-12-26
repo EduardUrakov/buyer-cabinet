@@ -46,8 +46,27 @@ export function statusForScenario(scenario: Scenario): {
   }
 }
 
+// Позиция №10 — учебная «необработанная»: в сценарии matching она всегда
+// возвращается в pending (в БД её строку могло перезаписать переключение на
+// quoted — базовых данных с pending-состоянием там уже нет).
+const PENDING_POSITION = 10;
+
 export function applyItems(items: OrderItem[], scenario: Scenario): OrderItem[] {
-  if (scenario === "matching") return items.map((i) => ({ ...i }));
+  if (scenario === "matching") {
+    return items.map((i) =>
+      i.positionNo === PENDING_POSITION
+        ? {
+            ...i,
+            supplierName: null,
+            supplierSku: null,
+            unitPriceKopecks: null,
+            lineTotalKopecks: null,
+            shippingEta: null,
+            status: "pending" as const,
+          }
+        : { ...i },
+    );
+  }
   return items.map((i) =>
     i.id === 10 ? { ...i, ...QUOTED_ITEM_10, status: "matched" as const } : { ...i },
   );
