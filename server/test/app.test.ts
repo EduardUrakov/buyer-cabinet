@@ -35,6 +35,11 @@ describe("GET /api/orders/:number", () => {
     expect(o.paymentStatus).toBe("unpaid");
     expect(o.invoice.final).toBe(false);
     expect(o.demoScenario).toBe("matching");
+    // matching = стадия 1 «Подбор товаров»: «Заявка получена» пройдена, «Подбор товаров» — текущая
+    expect(o.timeline[0].done).toBe(true);
+    expect(o.timeline[0].current).toBe(false);
+    expect(o.timeline[1].current).toBe(true);
+    expect(o.timeline[1].done).toBe(false);
   });
 
   it("возвращает 404 для неизвестной заявки", async () => {

@@ -117,7 +117,9 @@ const STAGES: StageDef[] = [
 ];
 
 export function buildTimeline(scenario: Scenario): TimelineStep[] {
-  const idx = scenarioIndex(scenario);
+  // Сценариев 4, стадий 5: matching соответствует стадии 1 («Подбор товаров»),
+  // quoted — стадии 2, paid — 3, shipped — 4. Поэтому +1.
+  const idx = scenarioIndex(scenario) + 1;
   return STAGES.map((st, i) => ({
     key: st.key,
     label: st.label,
