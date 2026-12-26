@@ -91,11 +91,7 @@ jobs:
           echo "previous=$PREV_IMAGE"
 
           echo "==> writing .env and pulling $NEW_IMAGE"
-          $SSH "cat > /opt/buyer-cabinet/.env <<EOF
-DOMAIN=${DOMAIN}
-POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-APP_IMAGE=$NEW_IMAGE
-EOF"
+          $SSH "printf 'DOMAIN=%s\nPOSTGRES_PASSWORD=%s\nAPP_IMAGE=%s\n' '${DOMAIN}' '${POSTGRES_PASSWORD}' '${NEW_IMAGE}' > /opt/buyer-cabinet/.env"
           $SSH "cd /opt/buyer-cabinet && docker compose pull -q && docker compose up -d"
 
           echo "==> health gate"
