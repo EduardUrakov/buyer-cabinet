@@ -13,7 +13,7 @@ https://buyer-cabinet.eduardwit.online
 https://github.com/EduardUrakov/buyer-cabinet
 
 ## Использованный стек *
-React 19 + Vite 7 + TypeScript (SPA, SCSS-модули, three.js для фоновой WebGL-сцены), Express 5 + TypeScript (REST API, генерация PDF-счёта через pdf-lib + fontkit с встроенным шрифтом Inter), PostgreSQL 16 (схема заявка/позиции/события, целочисленные копейки), Docker + GitHub Actions (CI: тесты и сборка; CD: образ по SHA в GHCR, health-гейт, автоматический откат), Traefik + Let's Encrypt на VPS.
+React 19 + Vite 7 + TypeScript (SPA, SCSS-модули, three.js для фоновой WebGL-сцены), Express 5 + TypeScript (REST API, генерация PDF-счёта через pdf-lib + fontkit с встроенным шрифтом Inter), PostgreSQL 16 (схема заявка/позиции/события, целочисленные копейки), Docker + GitHub Actions (CI: тесты и сборка; CD: исходники по SSH на VPS, сборка образа на сервере, health-гейт, автоматический откат на предыдущий образ), Traefik + Let's Encrypt на VPS.
 
 ## Как реализовали решение *
 Кабинет покупателя для заявки № 853933: понятная страница, где клиент видит обработку заявки и управляет следующим шагом.
@@ -26,7 +26,7 @@ React 19 + Vite 7 + TypeScript (SPA, SCSS-модули, three.js для фоно
 
 Бэкенд. Настоящий: Express + PostgreSQL (миграции, seed), два режима — demo (без БД) и production; API отдаёт заявку, переключает демо-сценарии и PDF. Фронтенд — SPA на React/Vite с анимацией «liquid glass» (CSS backdrop-filter) и WebGL-фоном на three.js.
 
-Деплой. GitHub Actions: CI (тесты+сборка) и CD с публикацией образа по SHA, health-гейтом и откатом; HTTPS через Traefik/Let's Encrypt. Репозиторий и демо доступны по ссылкам выше; команды локального запуска и шаги публикации — в README.
+Деплой. GitHub Actions: CI (тесты+сборка) и CD — исходники по SSH на VPS, сборка образа на месте, health-гейт с автоматическим откатом на предыдущий образ; HTTPS через Traefik/Let's Encrypt. Репозиторий и демо доступны по ссылкам выше; команды локального запуска и шаги публикации — в README.
 
 ## Комментарий (необязательно)
 Бэкапы БД: на сервере ежечасная проверка новых записей с pg_dump, на локальной машине — планировщик Windows ежечасно забирает новые дампы.
