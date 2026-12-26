@@ -71,8 +71,11 @@ export async function generateInvoicePdf(order: OrderView): Promise<Buffer> {
   doc.registerFontkit(fontkit);
 
   const bytes = loadFontBytes();
-  const regular = await doc.embedFont(bytes.regular, { subset: true });
-  const bold = await doc.embedFont(bytes.bold, { subset: true });
+  // subset отключён намеренно: Adobe Acrobat DC капризен к подмножествам
+  // fontkit (глифы пропадают/ошибка шрифта), полный embed — максимально
+  // совместимо. Размер PDF ~700 КБ — для счёта некритично.
+  const regular = await doc.embedFont(bytes.regular);
+  const bold = await doc.embedFont(bytes.bold);
 
   let page = doc.addPage([PAGE_W, PAGE_H]);
   let y = PAGE_H - MARGIN;
