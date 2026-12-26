@@ -23,17 +23,20 @@ if (!dbUrl) {
 const client = new pg.Client({ connectionString: dbUrl });
 await client.connect();
 try {
+  let skip = false;
   // --if-empty: заполнять только пустую БД (не сбрасывать демо-состояние при рестартах).
   if (process.argv.includes("--if-empty")) {
     const { rows } = await client.query("SELECT COUNT(*)::int AS n FROM orders");
     if (rows[0].n > 0) {
       console.log("seed skipped: orders table is not empty");
-      return;
+      skip = true;
     }
   }
-  const sql = fs.readFileSync(seedPath, "utf8");
-  await client.query(sql);
-  console.log("seed done");
+  if (!skip) {
+    const sql = fs.readFileSync(seedPath, "utf8");
+    await client.query(sql);
+    console.log("seed done");
+  }
 } finally {
   await client.end();
 }
