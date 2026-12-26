@@ -8,7 +8,7 @@ on:
 concurrency: production
 
 env:
-  IMAGE: ghcr.io/eduarakov/buyer-cabinet
+  IMAGE: ghcr.io/EduardUrakov/buyer-cabinet
 
 jobs:
   build-and-push:

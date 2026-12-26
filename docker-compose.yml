@@ -6,7 +6,7 @@
 
 services:
   app:
-    image: ${APP_IMAGE:-ghcr.io/eduarakov/buyer-cabinet:latest}
+    image: ${APP_IMAGE:-ghcr.io/EduardUrakov/buyer-cabinet:latest}
     container_name: buyer-cabinet-app
     restart: unless-stopped
     env_file: .env
