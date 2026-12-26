@@ -19,14 +19,16 @@ function Log($msg) {
 
 try {
   $list = ssh -i $SshKey -o BatchMode=yes -o ConnectTimeout=15 $Remote `
-    "ls -1 --time-style=+%s '$RemoteDir'/db-*.dump.gz 2>/dev/null || true"
+    "ls -l --time-style=+%s '$RemoteDir'/db-*.dump.gz 2>/dev/null || true"
   if ($LASTEXITCODE -ne 0) { Log "SSH list failed (exit $LASTEXITCODE)"; exit 1 }
 
   $remoteFiles = @{}
   foreach ($line in $list) {
-    if ($line -match '^(\d+)\s+(.+)$') {
-      $name = Split-Path $Matches[2] -Leaf
-      $remoteFiles[$name] = [long]$Matches[1]
+    $parts = $line -split '\s+'
+    # формат: perms links user group size EPOCH /path
+    if ($parts.Count -ge 7) {
+      $name = Split-Path $parts[-1] -Leaf
+      if ($name -like 'db-*.dump.gz') { $remoteFiles[$name] = [long]$parts[5] }
     }
   }
 

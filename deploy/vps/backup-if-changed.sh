@@ -9,7 +9,7 @@ APP_DIR="/opt/buyer-cabinet"
 BACKUP_DIR="${APP_DIR}/backups"
 MARKER="${APP_DIR}/backups/.last-backup-ts"
 LOG="${APP_DIR}/backups/backup.log"
-CONTAINER="buyer-cabinet-db-1"
+CONTAINER="buyer-cabinet-db"
 KEEP=72 # сколько дампов хранить на сервере
 
 mkdir -p "${BACKUP_DIR}"
@@ -18,8 +18,8 @@ log() { echo "[$(date '+%F %T %z')] $*" >> "${LOG}"; }
 # Последняя активность в БД (по orders.updated_at и order_events)
 LAST_DB_TS=$(docker exec "${CONTAINER}" psql -U buyer -d buyer_cabinet -tAc \
   "SELECT GREATEST(
-     COALESCE((SELECT MAX(updated_at) FROM orders), 'epoch'),
-     COALESCE((SELECT MAX(at) FROM order_events), 'epoch')
+     COALESCE((SELECT MAX(updated_at) FROM orders), 'epoch'::timestamptz),
+     COALESCE((SELECT MAX(at::timestamptz) FROM order_events), 'epoch'::timestamptz)
    )::timestamptz;")
 
 PREV_TS=$(cat "${MARKER}" 2>/dev/null || echo "1970-01-01T00:00:00+00")
