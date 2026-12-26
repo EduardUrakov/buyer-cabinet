@@ -1,0 +1,156 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.section {
+  @include matte;
+  padding: 24px 28px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 600;
+  color: $text;
+}
+
+.counter {
+  font-size: 13px;
+  color: $text-2;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: $text-3;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  vertical-align: top;
+  color: $text-2;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+th.num {
+  text-align: right;
+}
+
+.numStrong {
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 600;
+  color: $text;
+}
+
+.name,
+.supplier {
+  min-width: 180px;
+  max-width: 260px;
+  line-height: 1.45;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.name {
+  color: $text;
+}
+
+.linkCol {
+  width: 34px;
+  text-align: center;
+}
+
+.arrow {
+  color: $text-3;
+  margin-inline: auto;
+}
+
+.supplierName {
+  color: $text;
+}
+
+.sku {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-family: $font-body;
+  color: $text-2;
+  background: rgba(139, 92, 246, 0.14);
+  border: 1px solid rgba(139, 92, 246, 0.28);
+}
+
+.badge {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: $warning;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid $pending-border;
+}
+
+.matching {
+  display: block;
+  color: $warning;
+  font-style: italic;
+}
+
+.eta {
+  color: $text-3;
+  min-width: 120px;
+}
+
+.pendingRow {
+  background: $pending-bg;
+
+  td {
+    border-bottom-color: rgba(251, 191, 36, 0.1);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .section {
+    padding: 20px 18px;
+  }
+}

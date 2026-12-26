@@ -1,0 +1,136 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.summary {
+  @include matte;
+  @include reveal;
+  position: sticky;
+  bottom: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 28px;
+}
+
+.left {
+  min-width: 0;
+}
+
+.totalRow {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.totalLabel {
+  font-size: 16px;
+  font-weight: 500;
+  color: $text-2;
+}
+
+.total {
+  font-family: $font-display;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: $text;
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  margin-top: 8px;
+  font-size: 13px;
+  color: $text-3;
+  max-width: 560px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.primary {
+  @include glass;
+  @include lift;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 20px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #04121d;
+  background: linear-gradient(135deg, $accent, $accent-2);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 12px 30px -10px rgba(56, 189, 248, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.draft {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #04121d;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 18px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: $text;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .summary {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    bottom: 0;
+    border-radius: 20px 20px 0 0;
+    padding: 18px 16px;
+    margin-inline: -16px;
+  }
+
+  .total {
+    font-size: 26px;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .primary,
+  .secondary {
+    justify-content: center;
+  }
+
+  .primaryText {
+    white-space: nowrap;
+  }
+}

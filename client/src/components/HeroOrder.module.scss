@@ -1,0 +1,76 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.hero {
+  @include glass;
+  @include shine;
+  @include lift;
+  padding: 28px;
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: $text-2;
+}
+
+.titleNo {
+  font-family: $font-display;
+  font-weight: 600;
+  color: $text;
+  letter-spacing: -0.02em;
+}
+
+.meta {
+  text-align: right;
+}
+
+.metaLabel {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: $text-3;
+}
+
+.metaDate {
+  font-size: 14px;
+  color: $text-2;
+}
+
+.paymentRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.paymentLabel {
+  font-size: 13px;
+  color: $text-2;
+}
+
+@media (max-width: 767.98px) {
+  .hero {
+    padding: 22px 18px;
+  }
+
+  .title {
+    font-size: 17px;
+  }
+
+  .meta {
+    text-align: left;
+  }
+}

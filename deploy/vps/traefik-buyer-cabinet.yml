@@ -1,0 +1,29 @@
+# Traefik (Dokploy) — публичный HTTPS-маршрут к «Кабинету покупателя».
+# Копируется на VPS в /etc/dokploy/traefik/dynamic/buyer-cabinet.yml
+# (file-provider; контейнер buyer-cabinet-app приаттачен к dokploy-network).
+#
+# Демо: https://buyer-cabinet.eduardwit.online
+http:
+  routers:
+    buyer-cabinet-http:
+      rule: Host(`buyer-cabinet.eduardwit.online`)
+      entryPoints:
+        - web
+      middlewares:
+        - redirect-to-https
+      service: buyer-cabinet
+
+    buyer-cabinet-https:
+      rule: Host(`buyer-cabinet.eduardwit.online`)
+      entryPoints:
+        - websecure
+      service: buyer-cabinet
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    buyer-cabinet:
+      loadBalancer:
+        servers:
+          - url: http://buyer-cabinet-app:8080
+        passHostHeader: true

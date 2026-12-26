@@ -1,0 +1,55 @@
+@use './variables' as *;
+
+// Стеклянная панель (backdrop-filter — дорогой, используем точечно: 4-5 элементов).
+@mixin glass {
+  background: $glass-bg;
+  border: 1px solid $glass-border;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-glass;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+// Матовая панель — плотные данные, без blur.
+@mixin matte {
+  background: $matte-bg;
+  border: 1px solid $matte-border;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-soft;
+}
+
+// Лёгкий радиальный блик при наведении (анимируем только opacity).
+@mixin shine {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(120% 120% at 20% 0%, rgba(255, 255, 255, 0.4), transparent 45%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+  }
+
+  &:hover::after {
+    opacity: 1;
+  }
+}
+
+// Подъём при наведении (анимируем только transform).
+@mixin lift {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+// Появление блока; stagger задаётся через CSS-переменную --i.
+@mixin reveal {
+  animation: reveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}

@@ -1,0 +1,11 @@
+@use '../styles/mixins' as *;
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.block {
+  @include reveal;
+}

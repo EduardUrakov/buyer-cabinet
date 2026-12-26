@@ -1,0 +1,11 @@
+# systemd-таймер: проверка новых записей и бэкап БД каждый час
+# Установка на VPS (root):
+#   cp backup-if-changed.sh /opt/buyer-cabinet/scripts/
+#   cp backup-hourly.service backup-hourly.timer /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now backup-hourly.timer
+[Unit]
+Description=Hourly DB backup check for buyer-cabinet
+
+[Service]
+Type=oneshot
+ExecStart=/opt/buyer-cabinet/scripts/backup-if-changed.sh

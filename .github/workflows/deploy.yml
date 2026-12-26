@@ -1,0 +1,122 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: production
+
+env:
+  IMAGE: ghcr.io/eduarakov/buyer-cabinet
+
+jobs:
+  build-and-push:
+    name: Build image & push to GHCR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+        working-directory: client
+      - run: npm run build
+        working-directory: client
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+        working-directory: server
+      - run: npm run build
+        working-directory: server
+
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        run: echo "tag=sha-${GITHUB_SHA::8}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: server/Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.meta.outputs.tag }}
+            ${{ env.IMAGE }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy to VPS with health-gate & rollback
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_KEY }}
+
+      - name: Deploy
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          DOMAIN: ${{ vars.DOMAIN }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          IMAGE_TAG: ${{ needs.build-and-push.outputs.image_tag }}
+        run: |
+          set -euo pipefail
+          SSH="ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 ${SSH_USER}@${SSH_HOST}"
+          NEW_IMAGE="${{ env.IMAGE }}:${IMAGE_TAG}"
+
+          echo "==> previous image (for rollback)"
+          PREV_IMAGE=$($SSH "grep -E '^APP_IMAGE=' /opt/buyer-cabinet/.env | cut -d= -f2- || true")
+          echo "previous=$PREV_IMAGE"
+
+          echo "==> writing .env and pulling $NEW_IMAGE"
+          $SSH "cat > /opt/buyer-cabinet/.env <<EOF
+DOMAIN=${DOMAIN}
+POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+APP_IMAGE=$NEW_IMAGE
+EOF"
+          $SSH "cd /opt/buyer-cabinet && docker compose pull -q && docker compose up -d"
+
+          echo "==> health gate"
+          ok=0
+          for i in $(seq 1 60); do
+            if $SSH "docker exec buyer-cabinet-app node -e \"fetch('http://127.0.0.1:8080/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""; then
+              ok=1; break
+            fi
+            sleep 5
+          done
+
+          if [ "$ok" != "1" ]; then
+            echo "==> FAILED health gate — rollback to $PREV_IMAGE"
+            if [ -n "$PREV_IMAGE" ]; then
+              $SSH "sed -i 's|^APP_IMAGE=.*|APP_IMAGE=$PREV_IMAGE|' /opt/buyer-cabinet/.env && cd /opt/buyer-cabinet && docker compose pull -q && docker compose up -d"
+            fi
+            echo "::error::deploy failed, rolled back"
+            exit 1
+          fi
+
+          echo "==> external HTTPS check https://${DOMAIN}/api/health"
+          sleep 3
+          curl -fsS --retry 5 --retry-delay 3 "https://${DOMAIN}/api/health" || { echo "::error::external check failed"; exit 1; }
+          echo "::notice::deployed $NEW_IMAGE to https://${DOMAIN}"
